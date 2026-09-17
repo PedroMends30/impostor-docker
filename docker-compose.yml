@@ -1,0 +1,30 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"        # opcional, so p/ inspecionar via redis-cli do host
+    volumes:
+      - redis-data:/data
+
+  api:
+    build: ./backend        # ajuste ao path real do repo backend
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - CORS_ORIGINS=http://localhost:8080
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  web:
+    build:
+      context: ./frontend   # ajuste ao path real do repo frontend
+      args:
+        VITE_API_URL: http://localhost:8000   # contexto BROWSER, não nome de serviço
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  redis-data:

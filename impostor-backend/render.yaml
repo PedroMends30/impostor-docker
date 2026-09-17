@@ -1,0 +1,22 @@
+# Deploy no Render — host persistente que sustenta WebSocket 24/7.
+# (NÃO usar Vercel para este serviço: serverless derruba a conexão Socket.io.)
+services:
+  - type: web
+    name: impostor-backend
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: impostor-redis
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: redis
+    name: impostor-redis
+    plan: starter
+    ipAllowList: []   # acesso só interno
+    maxmemoryPolicy: noeviction
