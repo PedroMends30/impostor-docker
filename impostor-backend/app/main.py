@@ -10,6 +10,7 @@ from __future__ import annotations
 import socketio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.rate_limit import RateLimitMiddleware
 
 from app.api.rest import router as rest_router
 from app.config import settings
@@ -20,6 +21,8 @@ from app.infra.redis_client import close_redis
 import app.api.sockets  # noqa: F401,E402
 
 fastapi_app = FastAPI(title="Impostor Game API", version="1.0.0")
+
+fastapi_app.add_middleware(RateLimitMiddleware, limit=120, window=60)
 
 fastapi_app.add_middleware(
     CORSMiddleware,

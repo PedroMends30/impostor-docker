@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minha-app-config
+data:
+  REDIS_URL: redis://redis:6379/0
+  SESSION_TTL_SECONDS: "21600"
+  TOKEN_TTL_SECONDS: "21600"
+  CORS_ORIGINS: https://impostor-frontend-1qq84e1oz-pedromends30s-projects.vercel.app
+  MIN_JOGADORES: "3"
+  JANELA_NAO_REPETIR_IMPOSTOR: "2"
+  CODIGO_LEN: "4"
+  LOG_LEVEL: INFO
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: caddy-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caddy
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: caddy}
+  template:
+    metadata:
+      labels: {app: caddy}
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2
+          command: ["caddy", "reverse-proxy", "--from", "impostor-game-word.brazilsouth.cloudapp.azure.com", "--to", "impostor:8000"]
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: caddy-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy
+  annotations:
+    service.beta.kubernetes.io/azure-dns-label-name: impostor-game-word
+spec:
+  type: LoadBalancer
+  selector: {app: caddy}
+  ports:
+    - {name: http, port: 80}
+    - {name: https, port: 443}
+  externalTrafficPolicy: Local
