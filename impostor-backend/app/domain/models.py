@@ -6,9 +6,21 @@ from __future__ import annotations
 
 import time
 from enum import Enum
-from typing import Optional
+from typing import Annotated, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator
+
+from app.domain.wordbank import CATEGORIAS
+
+
+def _limpa_apelido(v: object) -> object:
+    # roda antes da checagem de tamanho: "<>" ou "   " não passam
+    if isinstance(v, str):
+        return v.replace("<", "").replace(">", "").strip()
+    return v
+
+
+Apelido = Annotated[str, BeforeValidator(_limpa_apelido), Field(min_length=1, max_length=24)]
 
 
 # --------------------------------------------------------------------------- #
@@ -32,18 +44,12 @@ class Vencedor(str, Enum):
 # --------------------------------------------------------------------------- #
 class PlayerModel(BaseModel):
     id: str
-    apelido: str = Field(min_length=1, max_length=24)
+    apelido: Apelido
     is_host: bool = False
     conectado: bool = False
     socket_id: Optional[str] = None
     # alvo do voto na fase de VOTACAO; None = ainda não votou
     voto: Optional[str] = None
-
-    @field_validator("apelido")
-    @classmethod
-    def _sanitiza_apelido(cls, v: str) -> str:
-        # remove tags/ângulos para evitar HTML injetado se outra pessoa consumir a API
-        return v.strip().replace("<", "").replace(">", "")
 
 
 class RoundResult(BaseModel):
@@ -83,12 +89,19 @@ class SessionModel(BaseModel):
 # Payloads de entrada (REST body / eventos WS cliente -> servidor)
 # --------------------------------------------------------------------------- #
 class CriarSessaoPayload(BaseModel):
-    apelido: str = Field(min_length=1, max_length=24)
+    apelido: Apelido
     categoria: Optional[str] = None
+
+    @field_validator("categoria")
+    @classmethod
+    def _categoria_existe(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in CATEGORIAS:
+            raise ValueError("categoria inexistente")
+        return v
 
 
 class EntrarPayload(BaseModel):
-    apelido: str = Field(min_length=1, max_length=24)
+    apelido: Apelido
 
 
 class VotarPayload(BaseModel):
