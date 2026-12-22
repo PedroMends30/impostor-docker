@@ -14,10 +14,22 @@ localmente para teste. A Vercel nunca serve a API — só este frontend.
 
 ## Requisitos
 
-- Node 18+
+- Node.js 20+ (mesma linha usada pela imagem Docker)
 - Um backend rodando (local ou remoto). Veja o `impostor-backend`.
 
 ## Rodar local (contra backend local)
+
+A partir da raiz do repositório, o caminho completo pode subir frontend,
+backend e Redis em containers:
+
+```bash
+docker compose up --build
+```
+
+O frontend fica em `http://localhost:8080` e a API em
+`http://localhost:8000`.
+
+Para desenvolver o frontend com hot reload:
 
 1. Suba o backend em `http://localhost:8000` (uvicorn + Redis, ver README do backend).
 2. Configure o frontend:
