@@ -43,6 +43,16 @@ estado; o resultado para todos é propagado via WebSocket.
 
 ## Rodando local
 
+Requisito: Python 3.12 (mesma versão usada pela imagem Docker e pelo CI).
+
+Para subir backend, frontend e Redis juntos a partir da raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+Para rodar o backend diretamente:
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt

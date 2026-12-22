@@ -49,6 +49,24 @@ Janela fixa de 120 requisições HTTP por minuto por IP, com contador no Redis. 
 
 ## Rodando localmente
 
+Na raiz do repositório, o caminho mais próximo do ambiente de containers é:
+
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:8080`
+- API e documentação: `http://localhost:8000` e `/docs`
+- Redis: `localhost:6379`
+
+Para parar os containers mantendo os dados do Redis:
+
+```bash
+docker compose down
+```
+
+Para desenvolvimento dos serviços separadamente:
+
 ```bash
 cd impostor-backend
 python -m venv .venv && source .venv/bin/activate
@@ -58,7 +76,8 @@ docker run -d -p 6379:6379 redis:7
 uvicorn app.main:asgi_app --reload
 ```
 
-API em `http://localhost:8000` e documentação em `/docs`. Testes: `pytest`.
+Em outro terminal, rode o frontend com `cd impostor-frontend`, `npm install`
+e `npm run dev` (porta `5173`). Testes do backend: `pytest`.
 
 ## Deploy
 

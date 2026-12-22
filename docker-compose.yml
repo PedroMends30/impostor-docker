@@ -7,7 +7,7 @@ services:
       - redis-data:/data
 
   api:
-    build: ./impostor-backend        # ajuste ao path real do repo backend
+    build: ./impostor-backend
     environment:
       - REDIS_URL=redis://redis:6379/0
       - CORS_ORIGINS=http://localhost:8080
@@ -18,7 +18,7 @@ services:
 
   web:
     build:
-      context: ./impostor-frontend   # ajuste ao path real do repo frontend
+      context: ./impostor-frontend
       args:
         VITE_API_URL: http://localhost:8000   # contexto BROWSER, não nome de serviço
     ports:
